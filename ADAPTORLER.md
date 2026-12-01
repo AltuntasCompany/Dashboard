@@ -7,8 +7,8 @@ Her bağlantı bu tarihte tek tek denendi.
 ### Metricool — sosyal medya (bağlı, canlı)
 - Marka: **altuntashalikilim** (18 Kasım 2026'da bağlandı, saat dilimi Europe/Istanbul).
 - Bağlı ağlar: Instagram, Pinterest, TikTok, Google İşletme Profili.
-- Kasım verisi: Instagram 6 takipçi, 20 içerik; TikTok 6 video, henüz görüntülenme yok;
-  Pinterest gösterim 0; Google İşletme Arama + Haritalar'da günde 1–7 görüntülenme.
+- Kasım verisi: Instagram 6 takipçi, 6 içerik, 141 görüntülenme; TikTok 6 video, henüz görüntülenme yok;
+  Pinterest gösterim 0; Google İşletme Arama + Haritalar'da günde 1–7, toplam 78 görüntülenme.
 - Eksikler: Facebook, YouTube, LinkedIn bağlı değil. Metricool web izleme kodu sitede yok
   (web trafiği 0). Aralık için planlanmış gönderi yok.
 
