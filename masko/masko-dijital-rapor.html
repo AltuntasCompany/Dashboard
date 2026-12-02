@@ -1,0 +1,635 @@
+<title>MASKO Dijital Röntgeni</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: tek sütunlu rapor; üstte özet, ortada bulgular, sonda fırsatlar ve firma tablosu */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --fg:#1d2321; --muted:#5d6763; --line:#dcdcd3;
+  --accent:#2f6b57; --accent-soft:#dcebe4; --warm:#a65a2a; --warm-soft:#f4e3d6;
+  --bad:#b3372f; --bad-soft:#f6dedb; --ok:#2f7a4a; --ok-soft:#dcefe2; --mid:#a37a12; --mid-soft:#f3ead0;
+  --display:"Fraunces",Georgia,"Times New Roman",serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1c2320; --fg:#e6ebe8; --muted:#9aa6a1; --line:#2f3a35;
+  --accent:#7cc3a6; --accent-soft:#21382f; --warm:#e09a6b; --warm-soft:#3a2a1f;
+  --bad:#ee8a80; --bad-soft:#3d2321; --ok:#82c99a; --ok-soft:#1f3326; --mid:#e0c068; --mid-soft:#3a321b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1c2320; --fg:#e6ebe8; --muted:#9aa6a1; --line:#2f3a35;
+  --accent:#7cc3a6; --accent-soft:#21382f; --warm:#e09a6b; --warm-soft:#3a2a1f;
+  --bad:#ee8a80; --bad-soft:#3d2321; --ok:#82c99a; --ok-soft:#1f3326; --mid:#e0c068; --mid-soft:#3a321b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700}
+h2{font-size:1.75rem;font-weight:600}
+h3{font-size:1.1rem;font-family:var(--body);font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.1rem;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font-family:var(--display);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.kpi span{color:var(--muted);font-size:.85rem}
+.kpi.bad b{color:var(--bad)} .kpi.ok b{color:var(--ok)} .kpi.warm b{color:var(--warm)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.grid2>*{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 52px;gap:10px;align-items:center;font-size:.88rem}
+.bar .track{height:14px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:3px}
+.bar .fill.warm{background:var(--warm)} .bar .fill.bad{background:var(--bad)}
+.bar .v{font-family:var(--mono);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:.82rem;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--surface)}
+td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.heat{display:inline-block;min-width:42px;text-align:center;padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:.78rem}
+.h0{background:var(--bad-soft);color:var(--bad)} .h1{background:var(--mid-soft);color:var(--mid)} .h2{background:var(--ok-soft);color:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .tag{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.card .tag.warm{background:var(--warm-soft);color:var(--warm)} .card .tag.bad{background:var(--bad-soft);color:var(--bad)}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.bench{font-size:.85rem;border-left:3px solid var(--warm);padding-left:10px;color:var(--muted)}
+.bench b{color:var(--fg)}
+.opp{display:grid;grid-template-columns:44px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.opp .rank{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--accent);line-height:1}
+.opp>div{min-width:0;display:flex;flex-direction:column;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.78rem}
+.meta span{font-family:var(--mono);padding:2px 8px;border-radius:4px;background:var(--bg);border:1px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{font:inherit;font-size:.9rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.75rem}
+.p-ok{background:var(--ok-soft);color:var(--ok)} .p-bad{background:var(--bad-soft);color:var(--bad)} .p-mid{background:var(--mid-soft);color:var(--mid)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line)} .dot.on{background:var(--accent)}
+.tablebox{max-height:560px;overflow:auto}
+a{color:var(--accent)}
+.sources{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.callout{background:var(--warm-soft);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+@media (max-width:520px){.bar{grid-template-columns:110px 1fr 44px}}
+</style>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="eyebrow">Pazar araştırması · MASKO Mobilya Kenti, İkitelli · 2 Aralık 2026</div>
+  <h1>MASKO'daki 406 firmanın dijital röntgeni</h1>
+  <p class="lede">masko.com.tr firma rehberindeki her firmanın profilini, web sitesini ve sosyal hesap bağlantılarını tek tek taradık. Sitelerin yarısından fazlası çalışıyor, ancak ölçümleme, ihracat dili, video, 3D/AR ve B2B kanallarında büyük boşluklar var.</p>
+</header>
+
+<section>
+  <div class="kpis">
+    <div class="kpi"><b>406</b><span>firma (rehberde 11 sayfa)</span></div>
+    <div class="kpi"><b>%48</b><span>ev mobilyası (salon, yatak, yemek odası)</span></div>
+    <div class="kpi ok"><b>256</b><span>çalışan web sitesi (%63)</span></div>
+    <div class="kpi bad"><b>150</b><span>firmanın çalışan bir sitesi yok (%37)</span></div>
+    <div class="kpi warm"><b>%12</b><span>Arapça sayfası olan çalışan site</span></div>
+    <div class="kpi bad"><b>1</b><span>firma profilinde LinkedIn var</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">1 · Sektör dağılımı</div>
+  <h2>MASKO ağırlıklı olarak bir ev mobilyası çarşısı</h2>
+  <p>Firmaları, MASKO profilindeki ürün kategorileri ve firma adı üzerinden tek bir ana sektöre atadık. Firmaların neredeyse yarısı klasik salon, yatak odası, yemek odası ve TV ünitesi satıyor. İkinci büyük küme ofis ve proje mobilyası.</p>
+  <div class="grid2">
+    <div class="panel"><h3>Ana sektöre göre firma sayısı</h3><div class="bars" id="secbars"></div><p class="note">Bir firma tek sektöre sayıldı. Çok kategorili mağazalar en baskın gruba atandı.</p></div>
+    <div class="panel"><h3>Profillerde en az görülen kategoriler</h3><div class="bars" id="rarebars"></div><p class="note">Bu kategoriyi profilinde işaretleyen firma sayısı. Karşılaştırma için: "Köşe Koltuk" 147 firmada var.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">2 · Dijital varlıklar</div>
+  <h2>Web sitesi var, ama çoğu sadece bir broşür</h2>
+  <div class="grid2">
+    <div class="panel"><h3>Beyan edilen web sitesinin durumu (406 firma)</h3><div class="bars" id="statebars"></div><p class="note">"Alan adı düşmüş": DNS kaydı yok, alan adı büyük ihtimalle süresi dolmuş. "Hata veriyor": 4xx/5xx yanıtı, SSL hatası ya da bağlantı reddi.</p></div>
+    <div class="panel"><h3>Çalışan 256 sitede özellik kullanımı</h3><div class="bars" id="featbars"></div><p class="note">Sayfa kaynağında aranan imzalar: GA/GTM kodu, Meta/TikTok pikseli, sepet ya da e-ticaret altyapısı, hreflang/dil bağlantısı, model-viewer/Matterport.</p></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>MASKO profilindeki sosyal bağlantılar (406 firma)</h3><div class="bars" id="socbars"></div><p class="note">MASKO profilinde TikTok ve Pinterest alanı yok. Çalışan sitelerin %4'ü TikTok'a, %27'si Pinterest'e, %23'ü LinkedIn sayfasına bağlantı veriyor.</p></div>
+    <div class="panel"><h3>Profil ve iletişim hijyeni</h3><div class="bars" id="hygbars"></div><p class="note">MASKO'nun kendi sitesi 360° sanal tur, hikâye (story), WhatsApp tıklama takibi, katalog, MEP güvencesi ve 9 dilde Google Translate sunuyor. Firmaların bu altyapıyı ne kadar doldurduğu ise firmadan firmaya çok değişiyor.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">3 · Sektör × dijital olgunluk</div>
+  <h2>Ofis ve aydınlatma önde; halı-tekstil ve bebek odası geride</h2>
+  <p>Sütunlar, o sektördeki <em>tüm</em> firmalar içinde ilgili özelliğe sahip olanların oranını gösteriyor. Skor 0–100 arası; site, ölçümleme, e-ticaret, dil, sosyal ve iletişim sinyallerinin ağırlıklı toplamı.</p>
+  <div class="scroll"><table id="sectable"></table></div>
+  <p class="note">Renkler: kırmızı %20'nin altı, sarı %20–49, yeşil %50 ve üstü.</p>
+</section>
+
+<section>
+  <div class="eyebrow">4 · Açık alanlar</div>
+  <h2>İhtiyaç var ama MASKO'da görünmüyor</h2>
+  <div class="cards">
+    <div class="card"><span class="tag bad">Altyapı</span><h3>150 firmanın çalışan sitesi yok</h3><ul><li>59 firma site beyan etmemiş, 7'si site yerine Instagram linki vermiş.</li><li>33 alan adı düşmüş, 43 site hata veriyor, 4'ü park sayfası.</li><li>Bu firmaların MASKO profili tek dijital vitrinleri; 70 profilde (%17) hiç ürün yok.</li></ul></div>
+    <div class="card"><span class="tag bad">Ölçüm</span><h3>Reklam yapmaya hazır değiller</h3><ul><li>Çalışan sitelerin %22'sinde analitik kodu yok.</li><li>%75'inde Meta pikseli yok, TikTok pikseli yalnızca 2 sitede var.</li><li>Ölçüm olmadan yeniden hedefleme ve dönüşüm raporu yapılamıyor.</li></ul></div>
+    <div class="card"><span class="tag warm">İhracat</span><h3>Alıcının dilinde konuşulmuyor</h3><ul><li>Türk mobilyasının 1 numaralı pazarı Irak, ama çalışan sitelerin yalnızca %12'sinde Arapça sayfa var.</li><li>Sitelerin %40'ı çok dilli; geri kalanı yalnızca Türkçe.</li><li>MASKO'nun kendisi otomatik çeviriye dayanıyor.</li></ul></div>
+    <div class="card"><span class="tag warm">B2B</span><h3>Proje alıcısına kanal yok</h3><ul><li>48 ofis/proje firması var, ama profillerde yalnızca 1 LinkedIn bağlantısı var.</li><li>Mimar ve iç mimar için CAD/BIM dosyası sunan firmaya rastlamadık.</li><li>Otel/cafe dekorasyonu 61–71 profilde işaretli, ama ayrı bir contract vitrini yok.</li></ul></div>
+    <div class="card"><span class="tag">Deneyim</span><h3>Ürünü evde görme araçları yok</h3><ul><li>3D/AR/sanal tur yalnızca sitelerin %10'unda var.</li><li>Fiyat gösteren site oranı %28; online randevu sinyali %9.</li><li>Sitede Google yorumu gösteren firma oranı %4.</li></ul></div>
+    <div class="card"><span class="tag">Kategori</span><h3>Az temsil edilen ürün ve hizmetler</h3><ul><li>Ev tekstili 1, deri 9, dış mekan 9 profilde işaretli.</li><li>Akıllı mobilya, ergonomi ve yaşlı konforu, evcil hayvan mobilyası, kiralama için kategori yok.</li><li>Hizmet tarafında yalnızca 10 firma var (çoğu iç mimar). Lojistik, montaj, ihracat danışmanlığı ve finansman firması görünmüyor.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">5 · Dünyadan karşılaştırma</div>
+  <h2>Benchmark: benzer merkezler ve markalar ne yapıyor</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Alan</th><th>Dünya örneği</th><th>MASKO'da bugün</th><th>Fark</th></tr></thead>
+    <tbody>
+      <tr><td>Merkez dijital rehberi</td><td style="white-space:normal">High Point Market (ABD): resmi uygulamada 180 binanın tamamı, kategori, stil ve fiyat seviyesine göre filtre, showroom kaydetme, yol tarifi</td><td style="white-space:normal">Firma rehberi, kategori sayfaları, 360° tur. Fiyat seviyesi ve stil filtresi firma düzeyinde yok</td><td><span class="pill p-mid">Orta</span></td></tr>
+      <tr><td>Yıl boyu online toptan</td><td style="white-space:normal">ANDMORE / Las Vegas Market: showroom ürünleri JuniperMarket üzerinden online satıldı</td><td style="white-space:normal">MASKO'da toplu/toptan sipariş ya da bayi portalı yok</td><td><span class="pill p-bad">Büyük</span></td></tr>
+      <tr><td>Odaya yerleştirme / AI tasarım</td><td style="white-space:normal">IKEA Kreativ: odayı tarayıp 3D modelini çıkarıyor, mevcut mobilyayı siliyor, ürün yerleştiriyor. Wayfair Muse: AI ile stil keşfi</td><td style="white-space:normal">Sitelerin %10'unda 3D/AR ya da sanal tur</td><td><span class="pill p-bad">Büyük</span></td></tr>
+      <tr><td>3D içerik ve dönüşüm</td><td style="white-space:normal">Shopify kendi satıcı verisine göre 3D içerik ekleyenlerde ortalama %94 dönüşüm artışı bildiriyor (bağımsız çalışma değil)</td><td style="white-space:normal">Ürün sayfalarının çoğu fotoğraf galerisi</td><td><span class="pill p-bad">Büyük</span></td></tr>
+      <tr><td>Canlı yayın ticareti</td><td style="white-space:normal">Çin, Nankang mobilya kümesi: 50.000'i aşkın üreticiden 10.000'den fazlası Douyin'de satış yapıyor</td><td style="white-space:normal">Sitelerin %4'ü TikTok'a bağlantı veriyor, profillerin %21'inde YouTube var</td><td><span class="pill p-bad">Büyük</span></td></tr>
+      <tr><td>Proje/mimar kanalı</td><td style="white-space:normal">Steelcase ve Herman Miller: Revit, DWG, SketchUp dosyaları ücretsiz, sipariş bayi ağı üzerinden</td><td style="white-space:normal">CAD/BIM kütüphanesi görmedik, LinkedIn neredeyse yok</td><td><span class="pill p-bad">Büyük</span></td></tr>
+      <tr><td>Üyelik ve tasarım hizmeti</td><td style="white-space:normal">RH: yıllık 200 $ üyelikle indirim ve ücretsiz iç mimarlık, deneyim odaklı galeri mağazalar</td><td style="white-space:normal">MEP güvencesi var, ama üyelik, sadakat ya da ortak tasarım hizmeti yok</td><td><span class="pill p-mid">Orta</span></td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <div class="eyebrow">6 · Fırsatlar</div>
+  <h2>Etkisi ve uygulanabilirliğine göre sıralı fırsatlar</h2>
+  <div class="opp"><div class="rank">1</div><div><h3>"MASKO Dijital Vitrin" paketi: 150 firma için hazır site ve katalog</h3><p>Sitesi olmayan, sitesi düşmüş ya da yalnızca Instagram'ı olan 150 firma tek bir hizmet kümesi oluşturuyor. Bunlara MASKO profiline bağlı, alan adı + SSL + ürün kataloğu + WhatsApp + analitik içeren standart bir şablon sunulabilir. Ajans, MASKO yönetimi ya da tedarikçi için ölçeklenebilir bir gelir kalemi.</p><div class="meta"><span>Hedef: 150 firma</span><span>Süre: 1–3 ay</span><span>Benchmark: High Point exhibitor directory</span></div></div></div>
+  <div class="opp"><div class="rank">2</div><div><h3>Ölçümleme ve reklam hazırlığı</h3><p>Çalışan 256 sitenin 57'sinde analitik, 192'sinde piksel yok. GA4, Meta ve TikTok pikseli ile WhatsApp tıklama olaylarını kuran tek seferlik bir kurulum, ardından yeniden hedefleme kampanyaları. En hızlı geri dönen iş.</p><div class="meta"><span>Hedef: 192 site</span><span>Süre: 2–4 hafta</span></div></div></div>
+  <div class="opp"><div class="rank">3</div><div><h3>Arapça ve ihracat vitrini</h3><p>Irak ve Körfez alıcıları MASKO'nun doğal müşterisi, ama Arapça içerik %12 sitede var. Arapça ürün katalogları, WhatsApp Business katalog, Arapça Instagram/TikTok içeriği ve ihracat paketleme/nakliye bilgisi. MASKO düzeyinde ortak bir Arapça portal da kurulabilir.</p><div class="meta"><span>Hedef: 226 site + profiller</span><span>Pazar: Irak, BAE, Libya, Suudi Arabistan</span></div></div></div>
+  <div class="opp"><div class="rank">4</div><div><h3>Video ve canlı yayın stüdyosu</h3><p>MASKO içinde paylaşımlı bir çekim/canlı yayın stüdyosu: ürün tanıtım videoları, "oda değişimi" kısa videoları, haftalık canlı yayın satışları. TikTok neredeyse boş bir alan, YouTube %21.</p><div class="meta"><span>Benchmark: Nankang / Douyin</span><span>Model: aylık abonelik</span></div></div></div>
+  <div class="opp"><div class="rank">5</div><div><h3>3D/AR ürün dijitalleştirme</h3><p>En çok satan modellerin 3D taraması ya da modellemesi, web'de "odanda gör" özelliği ve mimarlar için GLB/Revit dosyaları. 3D içerik iki ayrı kanalda kullanılabilir: son kullanıcıya AR, mimara BIM.</p><div class="meta"><span>Benchmark: IKEA Kreativ, Shopify 3D</span><span>Hedef: önce 48 ofis + 30 premium marka</span></div></div></div>
+  <div class="opp"><div class="rank">6</div><div><h3>B2B ve proje kanalı (LinkedIn + contract vitrini)</h3><p>Ofis, otel ve cafe projeleri için LinkedIn sayfaları, referans proje sayfaları, CAD kütüphanesi ve teklif formu. 48 ofis firması ve contract etiketli 70'e yakın firma doğrudan hedef.</p><div class="meta"><span>Benchmark: Steelcase, Herman Miller</span></div></div></div>
+  <div class="opp"><div class="rank">7</div><div><h3>Kategori boşluklarını dolduracak kiracılar</h3><p>Ev tekstili, el dokuma kilim ve halı, akıllı ve ergonomik mobilya, evcil hayvan ürünleri, dış mekan ve mobilya kiralama MASKO'da zayıf ya da hiç yok. Hizmet tarafında lojistik, montaj, ihracat danışmanlığı ve finansman da eksik.</p><div class="meta"><span>Hedef: MASKO yönetimi, yeni kiracılar</span></div></div></div>
+  <div class="opp"><div class="rank">8</div><div><h3>Ortak üyelik ve tasarım hizmeti</h3><p>MEP güvencesinin üstüne bir MASKO kartı: yıllık üyelik, ortak indirim, ücretsiz iç mimarlık randevusu, MASKO genelinde tek sepet. 10 iç mimarlık firması bu hizmetin doğal ortağı.</p><div class="meta"><span>Benchmark: RH Members</span></div></div></div>
+</section>
+
+<section>
+  <div class="callout">
+    <div class="eyebrow">Altuntaş Kilim için not</div>
+    <h3>Halı-tekstil MASKO'nun dijital olarak en zayıf sektörlerinden biri</h3>
+    <p>35 halı, perde ve tekstil firmasının yalnızca %46'sının çalışan sitesi var, %17'si online satış yapıyor ve ortalama skor 33. Sitesinde "kilim" ya da "el dokuma" geçen yalnızca 5 firma var (Apex, Ata, Dolce Vita, Halımod, My Home). Altuntaş rehberde yok. Bu, MASKO'da el dokuma kilim alanının sahipsiz olduğunu gösteriyor. Ayrıca 194 ev mobilyası showroom'u, ürünlerini kilimle sergileyerek satış ortaklığı (shop-in-shop ya da konsinye) için doğal hedef.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">7 · Firma bazında veri</div>
+  <h2>406 firmanın tamamı</h2>
+  <div class="controls">
+    <label for="q" class="note">Ara</label><input id="q" type="search" placeholder="Firma ya da alan adı">
+    <label for="sec" class="note">Sektör</label><select id="sec"><option value="">Tümü</option></select>
+    <label for="st" class="note">Site</label><select id="st"><option value="">Tümü</option></select>
+    <span class="note" id="count"></span>
+  </div>
+  <div class="scroll tablebox"><table id="firms"></table></div>
+  <p class="note">● = var. E-tic: sepet ya da e-ticaret altyapısı. Ölçüm: GA/GTM. Piksel: Meta ya da TikTok. Dil: İngilizce veya başka dil sürümü. AR: 3D/AR/sanal tur. Ürün: MASKO profilinde görünen ürün sayısı.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Yöntem ve kaynaklar</div>
+  <div class="sources">
+    <p>Veri: masko.com.tr/firmalar (11 sayfa, 406 firma) ve her firmanın profil sayfası 2 Aralık 2026'da tarandı. Beyan edilen 347 web sitesi HTTPS/HTTP ile açıldı, ana sayfa kaynağı imza taramasıyla incelendi. Açılmayan alan adları Cloudflare DNS üzerinden doğrulandı. Sektör ataması kural tabanlı; birkaç firmada hatalı olabilir. Yalnızca ana sayfa tarandı, bu yüzden alt sayfalardaki özellikler (ör. 3D, Arapça) gözden kaçmış olabilir. Takipçi sayısı ve etkileşim ölçülmedi.</p>
+    <p>Karşılaştırma kaynakları: <a href="https://exhibitor.highpointmarket.org/mymarket-article" target="_blank" rel="noopener">High Point Market uygulaması</a> · <a href="https://www.andmore.com/news/las-vegas-market-gears-up-for-west-coasts-largest-buying-event" target="_blank" rel="noopener">ANDMORE / Las Vegas Market</a> · <a href="https://www.ikea.com/us/en/newsroom/corporate-news/ikea-launches-new-ai-powered-digital-experience-empowering-customers-to-create-lifelike-room-designs-pub58c94890" target="_blank" rel="noopener">IKEA Kreativ</a> · <a href="https://businessofhome.com/articles/wayfair-s-new-tool-shows-ai-s-strengths-and-limitations.html" target="_blank" rel="noopener">Wayfair Muse</a> · <a href="https://changelog.shopify.com/posts/shop-adds-3d-and-augmented-reality-ar-previews" target="_blank" rel="noopener">Shopify 3D/AR</a> · <a href="https://ustlfsci.hkust.edu.hk/sites/default/files/2025-08/report-on-the-development-of-chinas-livestreaming-e-commerce-market.pdf" target="_blank" rel="noopener">HKUST canlı yayın raporu (Nankang)</a> · <a href="https://www.steelcase.com/resources/3d-models-cad/" target="_blank" rel="noopener">Steelcase CAD</a> · <a href="https://www.hermanmiller.com/resources/3d-models-and-planning-tools/product-models/" target="_blank" rel="noopener">Herman Miller modelleri</a> · <a href="https://rh.com/us/en/interior-design/services" target="_blank" rel="noopener">RH tasarım hizmetleri</a> · <a href="https://www.hisse.net/haber/ihracati-11-ayda-4-2-milyar-dolara-ulasti-2026-da-5-milyar-dolari-asmayi-hedefliyoruz-41083" target="_blank" rel="noopener">Mobilya ihracatı 11 ay 2025</a> · <a href="https://emlakkulisi.com/masko-mobilya-kentinde-70e-yakin-bebek-mobilyacisi-var/40831" target="_blank" rel="noopener">Emlakkulisi, MASKO</a></p>
+  </div>
+</section>
+</div>
+<script>
+const SECT=[{"sector": "Ev Mobilyası (Salon/Yatak/Yemek)", "n": 194, "share": 47.8, "site_live": 63, "ecom": 29, "analytics": 50, "pixel": 16, "multilang": 28, "wa": 30, "ar": 9, "ig": 78, "yt": 26, "li": 0, "score": 45}, {"sector": "Ofis & Proje", "n": 48, "share": 11.8, "site_live": 92, "ecom": 33, "analytics": 60, "pixel": 23, "multilang": 31, "wa": 46, "ar": 6, "ig": 83, "yt": 23, "li": 2, "score": 59}, {"sector": "Halı-Perde-Tekstil", "n": 35, "share": 8.6, "site_live": 46, "ecom": 17, "analytics": 31, "pixel": 9, "multilang": 14, "wa": 17, "ar": 6, "ig": 71, "yt": 11, "li": 0, "score": 33}, {"sector": "Bebek-Genç-Çocuk", "n": 31, "share": 7.6, "site_live": 45, "ecom": 29, "analytics": 39, "pixel": 16, "multilang": 26, "wa": 16, "ar": 3, "ig": 81, "yt": 23, "li": 0, "score": 37}, {"sector": "Bahçe & Dış Mekan", "n": 21, "share": 5.2, "site_live": 67, "ecom": 48, "analytics": 57, "pixel": 24, "multilang": 14, "wa": 38, "ar": 0, "ig": 81, "yt": 19, "li": 0, "score": 48}, {"sector": "Yatak & Uyku", "n": 18, "share": 4.4, "site_live": 50, "ecom": 44, "analytics": 50, "pixel": 17, "multilang": 22, "wa": 11, "ar": 6, "ig": 44, "yt": 17, "li": 0, "score": 40}, {"sector": "Dekorasyon & Aksesuar", "n": 16, "share": 3.9, "site_live": 56, "ecom": 19, "analytics": 38, "pixel": 6, "multilang": 25, "wa": 25, "ar": 0, "ig": 69, "yt": 12, "li": 0, "score": 37}, {"sector": "Mutfak-Banyo-Dolap", "n": 16, "share": 3.9, "site_live": 62, "ecom": 19, "analytics": 56, "pixel": 6, "multilang": 31, "wa": 19, "ar": 6, "ig": 81, "yt": 12, "li": 0, "score": 43}, {"sector": "Aydınlatma", "n": 15, "share": 3.7, "site_live": 73, "ecom": 53, "analytics": 67, "pixel": 13, "multilang": 7, "wa": 53, "ar": 0, "ig": 80, "yt": 13, "li": 0, "score": 53}, {"sector": "Diğer / Hizmet", "n": 10, "share": 2.5, "site_live": 70, "ecom": 20, "analytics": 40, "pixel": 20, "multilang": 20, "wa": 30, "ar": 0, "ig": 80, "yt": 10, "li": 0, "score": 44}, {"sector": "Belirsiz", "n": 2, "share": 0.5, "site_live": 0, "ecom": 0, "analytics": 0, "pixel": 0, "multilang": 0, "wa": 0, "ar": 0, "ig": 50, "yt": 0, "li": 0, "score": 6}];
+const F=[
+["Gasell Ofis Mobilyaları", "Ofis & Proje", "Canlı", "shop.gasell.com", 98, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 16, 0],
+["Çalışkan Ofis Exclusive", "Ofis & Proje", "Canlı", "www.caliskanofis.com", 94, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 20, 0],
+["Snoc Outdoor Furniture", "Bahçe & Dış Mekan", "Canlı", "www.snoc.com.tr", 94, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 20, 0],
+["Loda Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.loda.com.tr", 93, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 20, 0],
+["Luxury Line Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.luxury.com.tr", 93, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 20, 0],
+["Bebe Çeyiz Sarayı", "Bebek-Genç-Çocuk", "Canlı", "www.bebeceyizsarayi.com", 92, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Engince Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.engince.com.tr", 92, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Çağın Ofis Mobilya", "Ofis & Proje", "Canlı", "www.caginofis.com", 91, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 20, 0],
+["Stella Mobilya (Sim Mobilya)", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "stellamobilya.com", 90, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 20, 0],
+["Zebrano Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.zebranomobilya.com.tr", 90, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 20, 1],
+["Alfemo Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.alfemo.com", 89, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 20, 0],
+["Ashley Furniture Homestore", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.ashleyturkiye.com", 89, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 10, 0],
+["Fuga Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "fugamobilya.com", 89, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 20, 0],
+["İşbir Yatak", "Yatak & Uyku", "Canlı", "www.isbiryatak.com", 89, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 2, 0],
+["İşbir Yatak - Nida Ticaret", "Yatak & Uyku", "Canlı", "www.isbiryatak.com", 89, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 13, 0],
+["Polo Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.polomobilya.com", 89, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 20, 0],
+["Alya Dış Ticaret", "Diğer / Hizmet", "Canlı", "www.alya.com.tr", 88, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 8, 0],
+["Anka Ofis Mobilyaları", "Ofis & Proje", "Canlı", "ankaofismobilyalari.com", 88, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Evmoda Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.evmoda.com.tr", 88, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Gündoğdu Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.gundogdumobilya.com.tr", 88, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 5, 0],
+["Konfor Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "konfor.com.tr", 88, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0],
+["Lazzoni", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "lazzoni.com", 88, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 20, 1],
+["Mazello Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.mazello.com", 88, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Saloni Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "saloni.furniture", 88, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 20, 0],
+["Apex Halı", "Halı-Perde-Tekstil", "Canlı", "www.apexhali.com", 87, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 2, 0],
+["Halımod", "Halı-Perde-Tekstil", "Canlı", "halimod.com", 87, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 2, 0],
+["Halsa Yatak", "Yatak & Uyku", "Canlı", "halsayatak.com.tr", 87, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 13, 0],
+["Kilim", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "kilimmobilya.com.tr", 87, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 11, 0],
+["Sempre Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.sempremobilya.com.tr", 87, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 20, 0],
+["Caploonba", "Bebek-Genç-Çocuk", "Canlı", "www.caploonba.com", 86, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 20, 1],
+["NDESIGN MOBİLYA", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.ndesign.com.tr", 86, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 17, 0],
+["Okumuş Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "okumusfurniture.com", 86, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 5, 0],
+["Castamo Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.castamo.com.tr", 85, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 20, 0],
+["Dizayno", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.dizaynohome.com", 85, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Meltem Bebek ve Genç Odası", "Bebek-Genç-Çocuk", "Canlı", "meltemkids.com", 85, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Aksan Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.vettore.com.tr", 84, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 20, 0],
+["BSM Sandalye", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.bsmsandalye.com", 84, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 8, 0],
+["Vanucci Mutfak", "Mutfak-Banyo-Dolap", "Canlı", "www.picadesign.com.tr", 84, 1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 20, 0],
+["AKALIN OFFICE", "Ofis & Proje", "Canlı", "www.byakalin.com", 83, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["İtals Bahçe Mobilyaları", "Bahçe & Dış Mekan", "Canlı", "www.itals.com.tr", 83, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Kastra Design", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.kastra.com.tr", 82, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 11, 0],
+["Kupa Genç Odası (Emi Gruplar)", "Bebek-Genç-Çocuk", "Canlı", "www.kupagencodasi.com", 82, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 20, 0],
+["Muzaffer Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "muzaffermobilya.com", 82, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 20, 0],
+["Ndesign Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.ndesign.com.tr", 82, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 9, 0],
+["Classi Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "classi.com.tr", 81, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 20, 0],
+["Çalışkan Ofis", "Ofis & Proje", "Canlı", "www.caliskanofis.com", 81, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 20, 0],
+["ModaLife Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.modalife.com", 81, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 20, 1],
+["Baumwork", "Ofis & Proje", "Canlı", "www.baumwork.com", 80, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Dion Furniture Design", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "dion.com.tr", 80, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["İDAŞ", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.idas.com.tr", 80, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 2, 1],
+["Sevinç Aydınlatma", "Aydınlatma", "Canlı", "sevincaydinlatma.com.tr", 80, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 6, 0],
+["Teknik Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.teknikofis.com", 80, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Yatsan Mobilya", "Yatak & Uyku", "Canlı", "www.yatsan.com", 80, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 2, 0],
+["Asortie Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.asortie.com", 79, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 20, 0],
+["Bassi Design", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.bassi.com.tr", 79, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 20, 0],
+["EV CİTY CONCEPT", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.evcity.com.tr", 79, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 9, 0],
+["Pretty Baby", "Bebek-Genç-Çocuk", "Canlı", "www.prettybaby.com.tr", 79, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0],
+["Active Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.activemobilya.com", 78, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 10, 0],
+["Akın Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.akinmobilyavedekorasyon.com", 78, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 3, 0],
+["JNK PROJE", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "jnkproject.com", 78, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 6, 0],
+["Kids & Teens Alfemo", "Bebek-Genç-Çocuk", "Canlı", "www.alfemo.com", 78, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+["Millennium Aksesuar", "Dekorasyon & Aksesuar", "Canlı", "www.millenniummobilya.com", 78, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 20, 0],
+["Millennium Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.millenniummobilya.com", 78, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 20, 0],
+["MONTEL", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.montel.com.tr", 78, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 20, 0],
+["Nazar Garden  Bahçe", "Bahçe & Dış Mekan", "Canlı", "www.nazargarden.com.tr", 78, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 20, 0],
+["Seyran Koltuk", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "seyrankoltuk.com.tr", 78, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 20, 0],
+["Yatsan Bayer Mobilya", "Yatak & Uyku", "Canlı", "www.yatsan.com", 78, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0],
+["Babil Concept", "Bahçe & Dış Mekan", "Canlı", "www.babilconcept.com", 77, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 8, 0],
+["Casa", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.casa.com.tr", 77, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 16, 0],
+["Lena İçmimarlık", "Diğer / Hizmet", "Canlı", "www.newjoy.com.tr", 77, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1],
+["Modella Raydolap", "Mutfak-Banyo-Dolap", "Canlı", "www.modellaraydolap.com", 77, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 18, 1],
+["Zivella Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.zivella.com", 77, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 20, 0],
+["İstikbal Mobilya (Gürsan A.Ş.)", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "istikbalmasko.com", 76, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Marlen Ofis", "Ofis & Proje", "Canlı", "www.marlenofis.com.tr", 76, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 20, 0],
+["Pofuduk", "Yatak & Uyku", "Canlı", "www.pofuduk.com.tr", 76, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 2, 0],
+["Şah Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.sahmobilya.net", 76, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Wood Store", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.woodstorehomes.com", 76, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 17, 0],
+["Ada Avantgarde", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "adaavantgarde.com", 75, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["B BUTİK", "Bebek-Genç-Çocuk", "Canlı", "www.bbutik.com.tr", 75, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 9, 0],
+["Belusso Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.belusso.com.tr", 75, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Feta Eğitim Araçları", "Diğer / Hizmet", "Canlı", "www.fetalab.com", 75, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 9, 0],
+["Palmera", "Bebek-Genç-Çocuk", "Canlı", "palmera.com.tr", 75, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 9, 0],
+["Ravh Design", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "ravhdesign.com", 75, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 12, 0],
+["Sherwood", "Ofis & Proje", "Canlı", "sherwood.com.tr", 75, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 20, 0],
+["Tavcam Avize Aydınlatma", "Aydınlatma", "Canlı", "tavcamavize.com", 75, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Akr Ofis Mobilyaları", "Ofis & Proje", "Canlı", "akrofis.com.tr", 74, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 20, 0],
+["Ricchezza Chandeliers Â§ Interiors", "Aydınlatma", "Canlı", "ricchezza.com.tr", 74, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 3, 1],
+["Ceylan Bronz Aydınlatma", "Aydınlatma", "Canlı", "ceylanaydinlatma.com", 73, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 20, 1],
+["Elano Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.elanomobilya.com.tr", 73, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 20, 0],
+["Gündüz Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.gunduzmobilya.com", 73, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 20, 0],
+["Levent Mobilya Aksesuar", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.leventmobilya.com.tr", 73, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 20, 0],
+["Miraç Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.miracmobilya.com", 73, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Yılka Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "yilka.com.tr", 73, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 20, 0],
+["Ardeko Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.ardekomobilya.com", 72, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 20, 0],
+["Aviva", "Bebek-Genç-Çocuk", "Canlı", "avivagenc.com.tr", 72, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 8, 1],
+["Celal Duman Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.celalduman.com.tr", 72, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 20, 0],
+["Cristalin Aydinlatma", "Aydınlatma", "Canlı", "www.cristalinaydinlatma.com", 72, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 8, 0],
+["Prenses Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.prensesmobilya.com", 72, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 20, 0],
+["Rapsodi (Alkök)", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.rapsodi.com.tr", 72, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Siesta Design Furniture", "Bahçe & Dış Mekan", "Canlı", "www.siesta.com.tr", 72, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 11, 0],
+["Vip Raydolap", "Mutfak-Banyo-Dolap", "Canlı", "www.vipraydolap.com", 72, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 14, 1],
+["AtLdekor", "Dekorasyon & Aksesuar", "Canlı", "iyitablo.com", 71, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 9, 0],
+["Evdema", "Aydınlatma", "Canlı", "www.evdema.com", 71, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Evien Home (Som Grup Tekstil)", "Halı-Perde-Tekstil", "Canlı", "evienhome.com", 71, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 10, 1],
+["LABİANCA", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "labiancacountry.com", 71, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 9, 0],
+["Micra Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.micraofis.com", 71, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Nurus Mobilya", "Ofis & Proje", "Canlı", "nurus.com", 71, 0, 1, 0, 1, 0, 0, 0, 1, 1, 1, 20, 0],
+["Weymo Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "weymomobilya.com", 71, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 20, 0],
+["Art Life", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.artlife1974.com", 70, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 16, 0],
+["Ata Halı", "Halı-Perde-Tekstil", "Canlı", "www.atahaliexclusive.com", 70, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 4, 0],
+["By Horeca", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "byhoreca.com", 70, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 19, 0],
+["Divanev", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.divanev.com.tr", 70, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 10, 1],
+["Dolce Vita Halı Aş.", "Halı-Perde-Tekstil", "Canlı", "dolcevitahali.com", 70, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0],
+["Dumanlar Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.dumanlarmobilya.com.tr", 70, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 20, 0],
+["Ergül Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "ergul.com.tr", 70, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 20, 0],
+["Lova Yatak", "Yatak & Uyku", "Canlı", "www.lovayatak.com", 70, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 20, 0],
+["Lupo Home", "Bebek-Genç-Çocuk", "Canlı", "www.lupohome.com.tr", 70, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 20, 0],
+["Mosso Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.mosso.com.tr", 70, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 20, 0],
+["Onat Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.onatmobilya.com", 70, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 20, 0],
+["Özcan Aydınlatma", "Aydınlatma", "Canlı", "www.ozcanaydinlatma.com.tr", 70, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 2, 0],
+["SS Luxury Group", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "ssluxury.com.tr", 70, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0],
+["Starmobi Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "starmobi.com.tr", 70, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 20, 0],
+["Yücel Mensucat (Vallini)", "Halı-Perde-Tekstil", "Canlı", "www.vallini.com.tr", 70, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 2, 0],
+["360 Home Dekor", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "360homedecor.uk", 69, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 11, 0],
+["Bienna Fur Halı", "Halı-Perde-Tekstil", "Canlı", "www.biennafur.com", 69, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0],
+["Keyf Garden Aksesuar ve Aydınlatma", "Aydınlatma", "Canlı", "www.keyfgarden.com", 69, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 20, 1],
+["Luva Concept", "Bahçe & Dış Mekan", "Canlı", "luvaconcept.com", 69, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 20, 0],
+["Macitler Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "macitler.com.tr", 69, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 20, 0],
+["Polen Ofis Proje - Tasarım", "Ofis & Proje", "Canlı", "polenmobilya.com.tr", 69, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Villa Decor", "Dekorasyon & Aksesuar", "Canlı", "villadecor.com.tr", 69, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 6, 0],
+["VRL Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.vrlmobilya.com.tr", 69, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 9, 0],
+["Elit Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "nelithome.com", 68, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0],
+["Formina Banyo", "Mutfak-Banyo-Dolap", "Canlı", "www.formina.com.tr", 68, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 19, 0],
+["Viola Ofis Mobilyaları", "Ofis & Proje", "Canlı", "violaofis.com.tr", 68, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Vivense Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.vivense.com", 68, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Yaytaş Mobilya", "Yatak & Uyku", "Canlı", "yaytas.com.tr", 68, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 2, 1],
+["Diva Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.divamobilya.com", 67, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 10, 1],
+["Dreamtime Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.dreamtimemobilya.com", 67, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 20, 1],
+["Kuçar Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.kucar.com.tr", 67, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 20, 1],
+["Lineadecor Mutfak", "Mutfak-Banyo-Dolap", "Canlı", "lineadecor.com", 67, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 2, 0],
+["Norde Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.norde.com.tr", 67, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 3, 0],
+["Royal Garden", "Bahçe & Dış Mekan", "Canlı", "royalgarden.com.tr", 67, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 12, 0],
+["Still Ofis Mobilya", "Ofis & Proje", "Canlı", "www.stillofis.com", 67, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 20, 0],
+["SUİTE OFİS", "Ofis & Proje", "Canlı", "www.suiteoffice.com.tr", 67, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Villa Style", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.villastyle.com.tr", 67, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 20, 0],
+["Garden Modern", "Bahçe & Dış Mekan", "Canlı", "www.gardenmodern.com.tr", 66, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 20, 1],
+["Mega Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.megaofismobilyalari.com", 66, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 20, 1],
+["Sarıçam Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.saricammobilya.com.tr", 66, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 20, 0],
+["Şahinoğlu Bronz", "Dekorasyon & Aksesuar", "Canlı", "sahinoglu.com.tr", 66, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 15, 0],
+["Boss Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.bosshome.com.tr", 65, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 20, 0],
+["Koleksiyon Mobilya", "Ofis & Proje", "Canlı", "www.koleksiyondesign.com", 65, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 20, 0],
+["MAQ HOME", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "maqhome.com", 65, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+["My Home Halı", "Halı-Perde-Tekstil", "Canlı", "www.myhomehali.com", 65, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 2, 0],
+["Özkış Bahçe", "Bahçe & Dış Mekan", "Canlı", "www.ozkisbahce.com", 65, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 20, 1],
+["SY DESİGN", "Ofis & Proje", "Canlı", "www.sydesignofis.com", 65, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 18, 0],
+["Boss Garden", "Bahçe & Dış Mekan", "Canlı", "www.bossgarden.com.tr", 64, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 14, 0],
+["Fabco Outdoor Living", "Bahçe & Dış Mekan", "Canlı", "fabco.com.tr", 64, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 20, 0],
+["İntercollection", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.intercollection.com.tr", 64, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0],
+["Weltew Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.weltew.com", 64, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 20, 0],
+["Yenice Aydınlatma", "Aydınlatma", "Canlı", "yeniceaydinlatma.com", 64, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 3, 0],
+["5A Design", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.5adesign.com.tr", 63, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0],
+["Bürotime Masko - Yetkin Ofis", "Ofis & Proje", "Canlı", "www.yetkinofis.com", 63, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Okulca Okul Mobilyaları", "Ofis & Proje", "Canlı", "www.okulca.com", 63, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 4, 0],
+["Rayla Mutfak Banyo ve Raydolap", "Mutfak-Banyo-Dolap", "Canlı", "rayla.com.tr", 63, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 20, 0],
+["SU İç Mimarlık ve Dekorasyon", "Diğer / Hizmet", "Canlı", "www.suicmimarlik.com", 63, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 20, 0],
+["Woodland Aksesuar", "Dekorasyon & Aksesuar", "Canlı", "woodlandbahce.com", 63, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 20, 0],
+["Şahzen Perde", "Halı-Perde-Tekstil", "Canlı", "www.sahzenperde.com", 62, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 20, 0],
+["Atalar Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.atalarmobilya.com", 61, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 18, 0],
+["FM Tasarım", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.fmtasarim.com", 61, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 20, 0],
+["Metin Akpınar Ay Dolap", "Mutfak-Banyo-Dolap", "Canlı", "www.aydolap.com", 61, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 20, 0],
+["Modis İnteriors", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.modisinteriors.com", 61, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0, 8, 0],
+["Bürosit- Büroser Ofis Mobilyaları", "Ofis & Proje", "Canlı", "buroser.com.tr", 60, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 20, 0],
+["Cusso Bahçe Mobilyaları", "Bahçe & Dış Mekan", "Canlı", "www.cusso.com.tr", 60, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 6, 0],
+["Doğuş Okul ve Ofis Mobilyalari", "Ofis & Proje", "Canlı", "www.dogusegitim.com", 60, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 7, 0],
+["Elezza Ofis", "Ofis & Proje", "Canlı", "www.elezzaofis.com", 60, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Origami Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "origami.tr", 60, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 3, 1],
+["Edel Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "edelmobilya.com", 59, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["İntra Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.intrahome.com.tr", 59, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 20, 1],
+["Napoly Design", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "napolydesign.com.tr", 59, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 20, 0],
+["ROYCE VIP", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "roycevip.com", 59, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0],
+["Dovi Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.dovi.com.tr", 58, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 17, 0],
+["Mirage Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.miragemobilya.com", 58, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 13, 0],
+["Narrin Brillant Home", "Halı-Perde-Tekstil", "Canlı", "www.brillant.com", 58, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 5, 0],
+["PERSAN Home Studio", "Dekorasyon & Aksesuar", "Canlı", "www.persan.com.tr", 58, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 7, 0],
+["Vavansi Design Raydolap", "Mutfak-Banyo-Dolap", "Canlı", "www.vavansidesign.com", 58, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 20, 1],
+["Çilek Mobilya Masko-1", "Bebek-Genç-Çocuk", "Canlı", "www.egomobilya.com", 57, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 20, 1],
+["Piraye Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.pirayemobilya.com", 57, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 19, 1],
+["Elsey Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "elsey.com.tr", 56, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
+["Selim Kaya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.selimkaya.com.tr", 56, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["BALHOME", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "balhome.com", 55, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 12, 1],
+["ROSSİ", "Bebek-Genç-Çocuk", "Canlı", "www.rossi.com.tr", 55, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 20, 0],
+["Seda Avize", "Aydınlatma", "Canlı", "sedaavize.com.tr", 55, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 17, 0],
+["Şenyuva Dekorasyon", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "casini.com.tr", 55, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 20, 1],
+["Decor Center", "Dekorasyon & Aksesuar", "Canlı", "www.decorcenter.com.tr", 54, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 2, 0],
+["Eva Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.evamobilya.com", 54, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 20, 1],
+["Namlı Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "namlimobilya.com", 54, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 14, 1],
+["Bambi Yatak", "Yatak & Uyku", "Canlı", "www.bambi.com.tr", 52, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Bosonne Aydınlatma", "Aydınlatma", "Canlı", "bosonne.com.tr", 52, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Recep Mutlu", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.recepmutlu.com", 52, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Dekor Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.dekormobilyam.com", 50, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 17, 0],
+["SFC Tekstil", "Halı-Perde-Tekstil", "Canlı", "www.sfctekstil.com.tr", 50, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 9, 0],
+["Başaran Ofis Mobilya", "Ofis & Proje", "Canlı", "www.basaranofis.com.tr", 49, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 20, 0],
+["Black Ofis", "Ofis & Proje", "Canlı", "blackofis.com", 49, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 20, 0],
+["Raystil", "Mutfak-Banyo-Dolap", "Canlı", "www.raystil.com", 49, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 12, 1],
+["Yalçın Ofis", "Ofis & Proje", "Canlı", "www.yalcinofis.com", 49, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 20, 0],
+["Ekoline Perde Tasarım", "Halı-Perde-Tekstil", "Canlı", "www.ekoline.com.tr", 48, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Elve Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.elvemobilya.com.tr", 48, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Evdekor Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.evdekormobilya.com", 48, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Exoteak", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.exoteak.com.tr", 48, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Gümüşsuyu Halı", "Halı-Perde-Tekstil", "Canlı", "www.gumussuyu.com.tr", 48, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Kcr Proje", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.kcrraydolap.com", 48, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0],
+["Odak Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.odakmobilya.com", 48, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Ryo Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "ryohome.com.tr", 48, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 19, 0],
+["Yetkin Ofis", "Ofis & Proje", "Canlı", "www.yetkinofis.com", 48, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Bomonti Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.bomontilife.com", 47, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+["Güller Ofis", "Ofis & Proje", "Canlı", "www.gullermobilya.com.tr", 47, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Krc (Karcılar) Mobilya Dekorasyon", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.krcmobilya.com", 47, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 19, 0],
+["Parite", "Bahçe & Dış Mekan", "Canlı", "www.parite.com.tr", 47, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["Say Garden", "Bahçe & Dış Mekan", "Canlı", "saygarden.com.tr", 47, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+["Çilek Mobilya Masko-2", "Bebek-Genç-Çocuk", "Canlı", "egomobilya.com", 45, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 1],
+["216 Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.216furniture.com", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 18, 0],
+["Alkan Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.alkanmobilya.com.tr", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 9, 0],
+["Arttime Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.arttime.com.tr", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Bianos Ofis", "Ofis & Proje", "Canlı", "www.bianos.com.tr", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Grand Ofis", "Ofis & Proje", "Canlı", "www.grandofis.com.tr", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Hamle Ofis", "Ofis & Proje", "Canlı", "hamleburo.com", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 6, 0],
+["Hançerli Sandalye", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "hancerli.com.tr", 44, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Lutra Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "lutra.com.tr", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Nero Ofis", "Ofis & Proje", "Canlı", "neroofis.com", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Restoration House", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "restorationhouse.com.tr", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 9, 0],
+["Seven Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "sevenmobilya.com", 44, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0],
+["Terra Design", "Dekorasyon & Aksesuar", "Canlı", "www.terrasandalye.com", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Terra Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.terraofis.com", 44, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Colores Ofis Mobilyaları", "Ofis & Proje", "Canlı", "colores.com.tr", 43, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0],
+["Cuzine", "Mutfak-Banyo-Dolap", "Canlı", "www.cuzine.com.tr", 43, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 0],
+["İssalon Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.issalon.com.tr", 43, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0],
+["LUCCA", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.lucca.com.tr", 43, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 14, 0],
+["Moze Interiors", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.mozeinteriors.com", 43, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 11, 0],
+["Dervişoğlu Tekstil", "Halı-Perde-Tekstil", "Canlı", "www.dervisoglutekstil.com", 42, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+["Ercanlar Yapı", "Diğer / Hizmet", "Canlı", "www.ercanlaryapi.com.tr", 42, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+["Anadolu Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.anadolumobilya.com", 41, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 9, 1],
+["Design Anvil & ÖRS Mimarlık", "Diğer / Hizmet", "Canlı", "www.orsgrup.com", 41, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["Enza Home 20A", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.enzahome.com.tr", 41, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Ereno Ofis", "Ofis & Proje", "Canlı", "erenoofis.com", 41, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Kont Halı", "Halı-Perde-Tekstil", "Canlı", "www.konthali.com.tr", 41, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 1],
+["Offe Ofis Mobilyaları", "Ofis & Proje", "Canlı", "www.offeofis.com", 41, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["Özkış Aksesuar", "Dekorasyon & Aksesuar", "Canlı", "www.ozkisaksesuar.com", 41, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Casta Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.castamobilya.com", 39, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0],
+["Ferbek Mimarlık", "Diğer / Hizmet", "Canlı", "ferbek.com", 39, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["Ewos Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.ewos.com.tr", 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0],
+["Çilek Mobilya Masko-3", "Bebek-Genç-Çocuk", "Canlı", "egomobilya.com", 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0],
+["Enza Home 2B", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.enzahome.com.tr", 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0],
+["Orsan Ofis", "Ofis & Proje", "Canlı", "www.orsanofis.com", 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0],
+["Abaklı Halı Exclusive", "Halı-Perde-Tekstil", "Canlı", "www.abaklihali.com", 33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Enza Home 11A", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.enzahome.com.tr", 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Yol Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Canlı", "www.yolliving.com.tr", 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0],
+["Almila Mobilya", "Bebek-Genç-Çocuk", "Sadece sosyal", "www.instagram.com", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Bellona Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Sadece sosyal", "www.instagram.com", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Berrak Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.berrakmobilya.com.tr", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["DOĞTAŞ EXCLUSIVE", "Ev Mobilyası (Salon/Yatak/Yemek)", "MASKO profili", "www.masko.com.tr", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Lupo Kids", "Bebek-Genç-Çocuk", "Hata veriyor", "www.lupokids.com", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Milano Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Park/askıda", "www.milanomobilya.com.tr", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Ser Halı", "Halı-Perde-Tekstil", "Park/askıda", "www.serhali.com.tr", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Soso Concept Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.sosoconcept.com", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Wux Project", "Ev Mobilyası (Salon/Yatak/Yemek)", "Sadece sosyal", "wux.com.tr", 18, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 0],
+["Develi Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.develimobilya.com.tr", 16, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0],
+["By Selim Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "byselimfurniture.com", 15, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 1],
+["Sette Home Garden", "Bahçe & Dış Mekan", "Sadece sosyal", "www.instagram.com", 15, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 20, 1],
+["Adawall Duvar Kağıdı", "Dekorasyon & Aksesuar", "Site yok", "", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 9, 0],
+["Alba Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.albamobilya.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0],
+["Allmode Exclusive", "Halı-Perde-Tekstil", "Alan adı düşmüş", "www.allmode.com.tr", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0],
+["Biçer Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.biceristanbul.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Bronz Halı", "Halı-Perde-Tekstil", "Hata veriyor", "www.bronzhali.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 4, 0],
+["Bronz Perde", "Halı-Perde-Tekstil", "Hata veriyor", "www.bronzperde.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 8, 0],
+["Cast Design", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.castdesign.com.tr", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 13, 0],
+["Hasel Halı", "Halı-Perde-Tekstil", "Alan adı düşmüş", "www.haselhali.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0],
+["Hugo İstanbul Genç & Bebe", "Bebek-Genç-Çocuk", "Alan adı düşmüş", "istanbulbebegenc.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 18, 0],
+["Kids N Melody", "Bebek-Genç-Çocuk", "Alan adı düşmüş", "www.kidsnmelody.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 8, 0],
+["Koala Style", "Ev Mobilyası (Salon/Yatak/Yemek)", "Park/askıda", "www.koala.com.tr", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 9, 0],
+["Kristal Perde", "Halı-Perde-Tekstil", "Hata veriyor", "www.kristalperde.com.tr", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 6, 0],
+["Kütük World - Mutfak", "Mutfak-Banyo-Dolap", "Hata veriyor", "www.kutukworld.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Marmolam", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.marmolam.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0],
+["Mobi Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.mobi.com.tr", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 17, 0],
+["Muut Collection", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.muut.com.tr", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 16, 0],
+["Nirvana Aydınlatma", "Aydınlatma", "Hata veriyor", "www.nirvanaaydinlatma.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0],
+["Rozet Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Park/askıda", "www.rozet.com.tr", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 4, 0],
+["Şah Majestic Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "sahmajesticmobilya.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Tombik Bebe ve Genç", "Bebek-Genç-Çocuk", "Hata veriyor", "www.tombikgenc.com", 14, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 0],
+["Girgin Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.girginmobilya.com", 12, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+["İpeksim Perde", "Halı-Perde-Tekstil", "Alan adı düşmüş", "www.ipeksimperde.com", 12, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+["Sağlam Aksesuar", "Dekorasyon & Aksesuar", "Hata veriyor", "www.saglamaksesuar.com", 12, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 20, 0],
+["Almila Mobilya", "Bebek-Genç-Çocuk", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["Atus Concept", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 10, 0],
+["Beyaz Ev Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.beyazevmobilya.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Casella Ofis Mobilyaları", "Ofis & Proje", "Alan adı düşmüş", "www.casellaofis.com.tr", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["Craft Home Dizayn - Perde - Parke - Duvar Kağıdı", "Halı-Perde-Tekstil", "Hata veriyor", "www.crafthomedizayn.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Emse Mutfak", "Mutfak-Banyo-Dolap", "Alan adı düşmüş", "www.emsetasarim.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0],
+["Erdoğan Ofis", "Ofis & Proje", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["Ermo Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.ermomobilya.com.tr", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Esra Yurtsever İç Mimarlık", "Diğer / Hizmet", "Alan adı düşmüş", "www.esrayurtsever.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 10, 1],
+["Gallardo Modern", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "gallardomodern.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 3, 0],
+["Gürler Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 6, 0],
+["İmparator Luxury", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "imparatorluxury.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["Landy Wood", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Liza Perde", "Halı-Perde-Tekstil", "Hata veriyor", "www.lizaperde.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 3, 0],
+["Mondi Home", "Bebek-Genç-Çocuk", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["New Design Perde", "Halı-Perde-Tekstil", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 4, 0],
+["Nexus Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 17, 0],
+["Özgür Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.ozgurmobilya.com.tr", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 12, 1],
+["Sakıp ÇAK Mobilya & Tasarım", "Ev Mobilyası (Salon/Yatak/Yemek)", "Sadece sosyal", "www.instagram.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 12, 1],
+["Saloni Mobilya 2", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["Seven Bahçe Mobilyaları", "Bahçe & Dış Mekan", "Hata veriyor", "www.sevenbahce.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 0],
+["Şahin Aksesuar", "Dekorasyon & Aksesuar", "Pazaryeri", "www.shopier.com", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 14, 1],
+["Vatan Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.vatanmobilya.com.tr", 11, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 3, 0],
+["Yataş Bedding", "Yatak & Uyku", "Hata veriyor", "www.yatas.com.tr", 11, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 20, 1],
+["Arven Bahçe Mobilyaları", "Bahçe & Dış Mekan", "Site yok", "", 9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["AVZ Avize", "Aydınlatma", "Alan adı düşmüş", "www.avzavize.com", 9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["Aydoğdu Halı", "Halı-Perde-Tekstil", "Site yok", "", 9, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1],
+["Erman Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.ermanproje.com", 9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["FASTWOOD® Living", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["Marka & Marka", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.markamarkamobilya.com", 9, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1],
+["Monett Home", "Belirsiz", "Site yok", "", 9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["Parissem Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.parissem.com", 9, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1],
+["Atlantis Mutfak", "Mutfak-Banyo-Dolap", "Hata veriyor", "atlantismutfak.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 10, 1],
+["Bahçene Mobilya", "Bahçe & Dış Mekan", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 1],
+["Dekorist", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.dekorist.com", 8, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0],
+["E2 Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.e2mobilya.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 7, 1],
+["EVDECO LUXURY", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 1],
+["Fenomen Luxury Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.fenomenluxury.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 8, 1],
+["Gül Luxury Lighting Avize", "Aydınlatma", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 10, 1],
+["Hacıosmanlar Halı", "Halı-Perde-Tekstil", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 1],
+["Hayat Bebe Genç", "Bebek-Genç-Çocuk", "Alan adı düşmüş", "www.hayatbebe.com.tr", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 14, 1],
+["İmza Luxury", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.imzamobilya.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 3, 1],
+["Lajivert Mobilya", "Bebek-Genç-Çocuk", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 5, 1],
+["Lavenir Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.lavenir.com.tr", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1],
+["Maba Dizayn", "Dekorasyon & Aksesuar", "Alan adı düşmüş", "www.mabadizayn.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 1],
+["Melange Garden Furniture", "Bahçe & Dış Mekan", "Alan adı düşmüş", "www.melangegarden.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 10, 1],
+["Moteks Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.moteksmobilya.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 13, 1],
+["Osse Kids", "Bebek-Genç-Çocuk", "Hata veriyor", "www.osse-kids.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 16, 1],
+["Pierre Cardin Bebek Genç", "Bebek-Genç-Çocuk", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 1],
+["Ritmik Mobilya", "Bebek-Genç-Çocuk", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 16, 1],
+["Rümeysa Perde Tasarım", "Halı-Perde-Tekstil", "Alan adı düşmüş", "www.rumeysaperde.com", 8, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0],
+["Voi Stile", "Ev Mobilyası (Salon/Yatak/Yemek)", "Sadece sosyal", "www.instagram.com", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 20, 1],
+["Vons Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 13, 1],
+["Zenn Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 8, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 12, 1],
+["3M Mobilya Collection", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 6, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+["Cici Bebe", "Bebek-Genç-Çocuk", "Site yok", "", 6, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+["Empire Perde ve Döşemelik Kumaş", "Halı-Perde-Tekstil", "Site yok", "", 6, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+["GoYoungs", "Bebek-Genç-Çocuk", "Alan adı düşmüş", "www.hilaltasrimobilya.com", 6, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+["A&S Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.avesmobilya.com", 5, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 11, 1],
+["Armis Yatak", "Yatak & Uyku", "Site yok", "", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0],
+["By Kral Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.bykralmobilya.com", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0],
+["Cenart Tasarım Mimarlık", "Diğer / Hizmet", "Site yok", "", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0],
+["DOĞTAŞ EXCLUSIVE - 2", "Ev Mobilyası (Salon/Yatak/Yemek)", "MASKO profili", "www.masko.com.tr", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0],
+["DOĞTAŞ EXCLUSIVE - 3", "Ev Mobilyası (Salon/Yatak/Yemek)", "MASKO profili", "www.masko.com.tr", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0],
+["Gabba Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0],
+["Gökkuşağı Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.gokkusagimobilya.com", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0],
+["Hilal Tasarı", "Bebek-Genç-Çocuk", "Alan adı düşmüş", "www.hilaltasarimobilya.com", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0],
+["Muttimo Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0],
+["Nona İstanbul", "Bahçe & Dış Mekan", "Site yok", "", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0],
+["Polytenz Yatak", "Yatak & Uyku", "Hata veriyor", "www.meseler.com", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0],
+["Raydrobe Raylı Dolap", "Mutfak-Banyo-Dolap", "Site yok", "", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0],
+["Sur Avize", "Aydınlatma", "Hata veriyor", "www.suravize.com", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0],
+["The Tuft Company", "Halı-Perde-Tekstil", "Hata veriyor", "www.thetuftcompany.com", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0],
+["Beka Lıvıng", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Birsen Çınar Ray Dolap", "Mutfak-Banyo-Dolap", "Hata veriyor", "maskoraydolap.net", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Box Living", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Burcu Uyku Dünyası Yataş Puffy", "Yatak & Uyku", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Çınar Bebe", "Bebek-Genç-Çocuk", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Ekolay Mutfak", "Mutfak-Banyo-Dolap", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Fega Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Fox Wood", "Ev Mobilyası (Salon/Yatak/Yemek)", "Sadece sosyal", "www.instagram.com", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["GÖKÇE MOBİLYA", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.gokcemobilya.com", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Kavani Furniture", "Dekorasyon & Aksesuar", "Alan adı düşmüş", "www.kavani-art.com", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Kupon Ofis", "Ofis & Proje", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+["Motte Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.mottefurniture.com", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["MSK Perde", "Halı-Perde-Tekstil", "Hata veriyor", "farbelife.com", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Mugo İç Mimarlık & Tasarım", "Diğer / Hizmet", "Hata veriyor", "www.gokcemobilya.com", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Norca Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Şenol Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Tuna&Botoso Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Voga Mobilya", "Belirsiz", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Yataş puffy", "Yatak & Uyku", "Site yok", "", 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Arte Ofis", "Ofis & Proje", "Hata veriyor", "www.arteofis.com", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 1],
+["Cennet Dizayn", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "cennetmobilya.com", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+["Dunlopillo  Yatak", "Yatak & Uyku", "Hata veriyor", "wellmatt.com", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1],
+["Meltem Kids", "Bebek-Genç-Çocuk", "Site yok", "", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 1],
+["Mezza Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+["Nillse Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "www.nillse.com", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 1],
+["Pierre Cardin Bedding", "Yatak & Uyku", "Site yok", "", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 1],
+["S Luxury Interiors", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.sluxury.com.tr", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 1],
+["Şükür Cam", "Dekorasyon & Aksesuar", "Alan adı düşmüş", "www.sukurcamayna.com", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1],
+["Visko Love - Gizmo Bedding", "Yatak & Uyku", "Site yok", "", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 1],
+["Ay Perde", "Halı-Perde-Tekstil", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Billionaire Furniture", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["By Saray Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Guruplar Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+["Homes Tekstil", "Halı-Perde-Tekstil", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Konfor Yatak", "Yatak & Uyku", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Koza Aksesuar", "Dekorasyon & Aksesuar", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Koza Mensucat", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Özgür Mobilya by Çınar", "Ev Mobilyası (Salon/Yatak/Yemek)", "Alan adı düşmüş", "ozgurmobilya.com.tr", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Renk Mobilya", "Ev Mobilyası (Salon/Yatak/Yemek)", "Hata veriyor", "www.renkmob.com", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Seven Outdoor Living", "Bahçe & Dış Mekan", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Taç Perde (Arda Perde)", "Halı-Perde-Tekstil", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+["Tahir Home", "Ev Mobilyası (Salon/Yatak/Yemek)", "Site yok", "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+];
+const STATE=[["Canlı",256,""],["Site yok",59,"bad"],["Hata veriyor",43,"bad"],["Alan adı düşmüş",33,"bad"],["Sadece sosyal link",7,"warm"],["Park/askıda",4,"bad"],["MASKO profiline yönlendiriyor",3,"warm"],["Pazaryeri mağazası",1,"warm"]];
+const FEAT=[["Mobil uyumlu (viewport)",96],["Google Analytics/GTM",78],["Open Graph etiketi",68],["Meta açıklaması",65],["E-ticaret / sepet",47],["WhatsApp butonu",46],["Schema.org",45],["Çok dilli",40],["Bülten kaydı",40],["Fiyat gösterimi",28],["Meta pikseli",25],["Arapça",12],["3D / AR / sanal tur",10],["Canlı sohbet",9],["TikTok pikseli",1]];
+const SOC=[["WhatsApp (MASKO butonu)",89],["Instagram",77],["Facebook",57],["X / Twitter",26],["YouTube",21],["LinkedIn",0.2]];
+const HYG=[["Logo yüklü",100],["Kurumsal e-posta",74],["Özgün 'Hakkında' metni",57],["Profilde ürün var",83],["Şube sekmesi",12],["Ücretsiz e-posta (gmail vb.)",25]];
+const RARE=[["Ev Tekstili",1],["Art Deco Yatak Odası",7],["Deri & Suni Deri",9],["Dış Mekan Ürünleri",9],["Baba Koltuğu",10],["Kanepe Sedir",10],["Bar Taburesi",12],["Duvar Kağıdı",15],["Döşemelik Kumaş",19],["Perde",20],["Banyo Mobilyası",20],["Okul Mobilyası",22]];
+function bars(el,rows,max,unit,cls){el.innerHTML=rows.map(r=>`<div class="bar"><span>${r[0]}</span><div class="track"><div class="fill ${r[2]||cls||""}" style="width:${Math.max(0.6,100*r[1]/max)}%"></div></div><span class="v">${unit==="%"?r[1]+"%":r[1]}</span></div>`).join("")}
+bars(document.getElementById("secbars"),SECT.map(s=>[s.sector,s.n]),200,"");
+bars(document.getElementById("rarebars"),RARE,25,"","warm");
+bars(document.getElementById("statebars"),STATE,260,"");
+bars(document.getElementById("featbars"),FEAT,100,"%");
+bars(document.getElementById("socbars"),SOC,100,"%");
+bars(document.getElementById("hygbars"),HYG.map(h=>h[0].startsWith("Ücretsiz")?[h[0],h[1],"bad"]:h),100,"%");
+const hc=v=>v<20?"h0":v<50?"h1":"h2";
+const cols=[["site_live","Canlı site"],["analytics","Ölçüm"],["pixel","Piksel"],["ecom","E-ticaret"],["multilang","Çok dil"],["wa","WhatsApp"],["ar","3D/AR"],["ig","Instagram"],["yt","YouTube"],["li","LinkedIn"]];
+document.getElementById("sectable").innerHTML="<thead><tr><th>Sektör</th><th>Firma</th><th>Pay</th>"+cols.map(c=>`<th>${c[1]}</th>`).join("")+"<th>Skor</th></tr></thead><tbody>"+SECT.filter(s=>s.sector!=="Belirsiz").map(s=>`<tr><td>${s.sector}</td><td class="n">${s.n}</td><td class="n">%${s.share}</td>`+cols.map(c=>`<td><span class="heat ${hc(s[c[0]])}">${s[c[0]]}%</span></td>`).join("")+`<td class="n"><b>${s.score}</b></td></tr>`).join("")+"</tbody>";
+const secSel=document.getElementById("sec"),stSel=document.getElementById("st"),q=document.getElementById("q");
+[...new Set(F.map(f=>f[1]))].sort().forEach(s=>secSel.add(new Option(s,s)));
+[...new Set(F.map(f=>f[2]))].forEach(s=>stSel.add(new Option(s,s)));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const d=v=>`<span class="dot ${v?"on":""}" aria-label="${v?"var":"yok"}"></span>`;
+const stp=s=>s==="Canlı"?"p-ok":(s==="Site yok"||s==="Hata veriyor"||s==="Alan adı düşmüş"||s==="Park/askıda")?"p-bad":"p-mid";
+function render(){const t=q.value.toLocaleLowerCase("tr"),se=secSel.value,st=stSel.value;
+ const R=F.filter(f=>(!se||f[1]===se)&&(!st||f[2]===st)&&(!t||(f[0]+" "+f[3]).toLocaleLowerCase("tr").includes(t)));
+ document.getElementById("count").textContent=R.length+" firma";
+ document.getElementById("firms").innerHTML="<thead><tr><th>Firma</th><th>Sektör</th><th>Site</th><th>Alan adı</th><th>Skor</th><th>E-tic</th><th>Ölçüm</th><th>Piksel</th><th>Dil</th><th>Arapça</th><th>WA</th><th>AR</th><th>IG</th><th>FB</th><th>YT</th><th>Ürün</th></tr></thead><tbody>"+
+ R.map(f=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td><span class="pill ${stp(f[2])}">${esc(f[2])}</span></td><td>${esc(f[3])}</td><td class="n">${f[4]}</td>${[5,6,7,8,9,10,11,12,13,14].map(i=>`<td>${d(f[i])}</td>`).join("")}<td class="n">${f[15]}</td></tr>`).join("")+"</tbody>";}
+[q,secSel,stSel].forEach(e=>e.addEventListener("input",render));render();
+</script>
