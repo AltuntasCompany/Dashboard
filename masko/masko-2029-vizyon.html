@@ -1,0 +1,265 @@
+<title>MASKO 2029 Vizyonu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: tek sütunlu rapor; üstte özet, ortada bulgular, sonda fırsatlar ve firma tablosu */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --fg:#1d2321; --muted:#5d6763; --line:#dcdcd3;
+  --accent:#2f6b57; --accent-soft:#dcebe4; --warm:#a65a2a; --warm-soft:#f4e3d6;
+  --bad:#b3372f; --bad-soft:#f6dedb; --ok:#2f7a4a; --ok-soft:#dcefe2; --mid:#a37a12; --mid-soft:#f3ead0;
+  --display:"Fraunces",Georgia,"Times New Roman",serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1c2320; --fg:#e6ebe8; --muted:#9aa6a1; --line:#2f3a35;
+  --accent:#7cc3a6; --accent-soft:#21382f; --warm:#e09a6b; --warm-soft:#3a2a1f;
+  --bad:#ee8a80; --bad-soft:#3d2321; --ok:#82c99a; --ok-soft:#1f3326; --mid:#e0c068; --mid-soft:#3a321b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1c2320; --fg:#e6ebe8; --muted:#9aa6a1; --line:#2f3a35;
+  --accent:#7cc3a6; --accent-soft:#21382f; --warm:#e09a6b; --warm-soft:#3a2a1f;
+  --bad:#ee8a80; --bad-soft:#3d2321; --ok:#82c99a; --ok-soft:#1f3326; --mid:#e0c068; --mid-soft:#3a321b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700}
+h2{font-size:1.75rem;font-weight:600}
+h3{font-size:1.1rem;font-family:var(--body);font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.1rem;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font-family:var(--display);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.kpi span{color:var(--muted);font-size:.85rem}
+.kpi.bad b{color:var(--bad)} .kpi.ok b{color:var(--ok)} .kpi.warm b{color:var(--warm)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.grid2>*{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 52px;gap:10px;align-items:center;font-size:.88rem}
+.bar .track{height:14px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:3px}
+.bar .fill.warm{background:var(--warm)} .bar .fill.bad{background:var(--bad)}
+.bar .v{font-family:var(--mono);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:.82rem;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--surface)}
+td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.heat{display:inline-block;min-width:42px;text-align:center;padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:.78rem}
+.h0{background:var(--bad-soft);color:var(--bad)} .h1{background:var(--mid-soft);color:var(--mid)} .h2{background:var(--ok-soft);color:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .tag{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.card .tag.warm{background:var(--warm-soft);color:var(--warm)} .card .tag.bad{background:var(--bad-soft);color:var(--bad)}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.bench{font-size:.85rem;border-left:3px solid var(--warm);padding-left:10px;color:var(--muted)}
+.bench b{color:var(--fg)}
+.opp{display:grid;grid-template-columns:44px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.opp .rank{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--accent);line-height:1}
+.opp>div{min-width:0;display:flex;flex-direction:column;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.78rem}
+.meta span{font-family:var(--mono);padding:2px 8px;border-radius:4px;background:var(--bg);border:1px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{font:inherit;font-size:.9rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.75rem}
+.p-ok{background:var(--ok-soft);color:var(--ok)} .p-bad{background:var(--bad-soft);color:var(--bad)} .p-mid{background:var(--mid-soft);color:var(--mid)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line)} .dot.on{background:var(--accent)}
+.tablebox{max-height:560px;overflow:auto}
+a{color:var(--accent)}
+.sources{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.callout{background:var(--warm-soft);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+@media (max-width:520px){.bar{grid-template-columns:110px 1fr 44px}}
+
+.vision{background:var(--accent);color:var(--surface);border-radius:14px;padding:28px 24px;display:flex;flex-direction:column;gap:10px}
+.vision h2{color:var(--surface);font-size:clamp(1.5rem,3.6vw,2.2rem)}
+.vision p{color:var(--surface);opacity:.9;max-width:70ch}
+.vision .eyebrow{color:var(--surface);opacity:.75}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.scen .card h3{font-family:var(--display);font-size:1.25rem}
+.scen .card .big{font-family:var(--display);font-size:1.6rem;font-weight:700}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;position:relative}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.phase .yr{font-family:var(--display);font-size:2.4rem;font-weight:700;color:var(--accent);line-height:1}
+.phase .nm{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--warm)}
+.phase ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.phase .goal{font-size:.85rem;background:var(--accent-soft);color:var(--fg);border-radius:8px;padding:10px 12px}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.pillar{border-top:3px solid var(--accent);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.pillar b{font-family:var(--display);font-size:1.1rem}
+.pillar span{font-size:.88rem;color:var(--muted)}
+td.target{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+td.now{font-family:var(--mono);text-align:right;color:var(--bad);font-variant-numeric:tabular-nums}
+td.goal29{font-family:var(--mono);text-align:right;color:var(--ok);font-weight:600;font-variant-numeric:tabular-nums}
+.risk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.risk div{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:8px;padding:12px 14px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+.risk b{font-size:.92rem}
+svg text{fill:var(--muted);font-family:var(--mono);font-size:11px}
+</style>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="eyebrow">Vizyon ve yol haritası · MASKO Mobilya Kenti · 2027–2029</div>
+  <h1>MASKO 2029: İkitelli'den dünyaya her gün açık bir mobilya çarşısı</h1>
+  <p class="lede">Bu plan, 406 firmanın 2 Aralık 2026'daki dijital taramasına dayanıyor. Soru şu: MASKO önümüzdeki üç yılda bir alışveriş merkezi gibi mi yaşlanacak, yoksa Türk mobilyasının fiziksel ve dijital ihracat kapısı mı olacak?</p>
+</header>
+
+<section>
+  <div class="eyebrow">Bugün nereden başlıyoruz</div>
+  <div class="kpis">
+    <div class="kpi"><b>406</b><span>firma rehberde</span></div>
+    <div class="kpi warm"><b>%48</b><span>tek bir sektör: ev mobilyası</span></div>
+    <div class="kpi bad"><b>150</b><span>firmanın çalışan sitesi yok</span></div>
+    <div class="kpi bad"><b>%12</b><span>Arapça içerikli site</span></div>
+    <div class="kpi bad"><b>%10</b><span>3D/AR kullanan site</span></div>
+    <div class="kpi"><b>5 mlr $</b><span>sektörün 2026 ihracat hedefi</span></div>
+  </div>
+  <p class="note">Sektör, 2025'in ilk 11 ayında 4,2 milyar dolar mobilya ihraç etti; en büyük pazar Irak (604 milyon dolar). 2026'nın ilk 8 ayında Irak'a ihracat belirgin biçimde geriledi. Tek pazara bağımlılık MASKO için de risk.</p>
+</section>
+
+<section>
+  <div class="vision">
+    <div class="eyebrow">Vizyon cümlesi</div>
+    <h2>2029'da MASKO, alıcının nerede olduğuna bakmaksızın her firmanın ürününü bulunabilir, görülebilir, sorulabilir ve satın alınabilir kılan Türkiye'nin dijital mobilya limanı olacak.</h2>
+    <p>Fiziksel çarşı kalbi olarak kalır. Üstüne ortak bir dijital katman kurulur: tek katalog, çok dil, 3D ürün, canlı yayın, ihracat lojistiği ve proje alıcısına açılan bir B2B kapı.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Perspektif · üç senaryo</div>
+  <h2>Üç yıl sonra MASKO'nun üç olası hali</h2>
+  <div class="scen">
+    <div class="card"><span class="tag bad">Senaryo A · Olduğu gibi</span><h3>Yaşlanan çarşı</h3><p>Her firma kendi başına kalır. Alan adları düşmeye devam eder, genç alıcı Instagram ve pazaryerlerinde karar verir, MASKO'ya yalnızca son fiyat için gelir. Irak'taki daralma doğrudan ciroya yansır.</p><div class="big" style="color:var(--bad)">~%55</div><p class="note">2029'da çalışan dijital vitrini olan firma oranı (tahmin)</p></div>
+    <div class="card"><span class="tag warm">Senaryo B · Firma firma</span><h3>Dijitalleşen dükkânlar</h3><p>Güçlü firmalar site, ölçüm ve sosyal medya yatırımı yapar, küçükler geride kalır. MASKO markası güçlenmez; ihracat birkaç büyük oyuncuda toplanır.</p><div class="big" style="color:var(--mid)">~%80</div><p class="note">Ölçek ekonomisi yok, maliyet her firmada ayrı</p></div>
+    <div class="card"><span class="tag">Senaryo C · Platform MASKO</span><h3>Dijital mobilya limanı</h3><p>MASKO yönetimi ortak altyapı kurar, firmalar üye olarak bağlanır. Tek katalog, ortak stüdyo, ihracat masası ve veri paneli tüm firmalara aynı anda hizmet eder. Önerilen yol bu.</p><div class="big" style="color:var(--ok)">~%97</div><p class="note">Hedef: her firma en azından MASKO platformunda tam vitrinli</p></div>
+  </div>
+  <div class="panel">
+    <h3>Çalışan dijital vitrini olan firma oranı, senaryoya göre</h3>
+    <div style="overflow-x:auto"><svg id="chart" viewBox="0 0 640 260" width="100%" role="img" aria-label="2026'dan 2029'a üç senaryoda dijital vitrin oranı"></svg></div>
+    <p class="note">2026 değeri ölçüldü (%63). Sonraki yıllar bu planın varsayımlarına dayalı projeksiyondur; gerçekleşen değer değildir.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Stratejinin beş ayağı</div>
+  <div class="pillars">
+    <div class="pillar"><b>Bulunabilirlik</b><span>406 firmanın tamamı ürünleriyle, stil ve fiyat seviyesi filtreli tek MASKO kataloğunda.</span></div>
+    <div class="pillar"><b>Deneyim</b><span>3D/AR ürün, sanal showroom, yapay zekâyla oda tasarımı, randevulu ziyaret.</span></div>
+    <div class="pillar"><b>İhracat</b><span>Arapça, İngilizce, Rusça ve Fransızca katalog; konsolide konteyner, alıcı heyetleri, pazar çeşitlendirme.</span></div>
+    <div class="pillar"><b>Proje (B2B)</b><span>Otel, ofis ve konut projeleri için teklif kapısı, CAD/BIM kütüphanesi, LinkedIn varlığı.</span></div>
+    <div class="pillar"><b>Veri ve güven</b><span>MEP güvencesinin dijitale taşınması, ortak ölçüm, firmalara aylık pazar paneli.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Yol haritası</div>
+  <h2>Üç yılda üç aşama</h2>
+  <div class="phases">
+    <div class="phase"><div class="nm">Aşama 1 · Temel</div><div class="yr">2027</div>
+      <ul>
+        <li>"Dijital Vitrin" paketi: sitesi olmayan 150 firmaya alan adı, SSL, katalog, WhatsApp ve analitik.</li>
+        <li>Rehberde olmayan MASKO firmalarını rehbere alma ve boş profilleri (70) doldurma kampanyası.</li>
+        <li>Ortak ölçüm: GA4 ve Meta pikseli kurulumu; MASKO düzeyinde ziyaret ve randevu ölçümü.</li>
+        <li>MASKO İçerik Stüdyosu: ortak fotoğraf, video ve canlı yayın stüdyosu, aylık abonelikle.</li>
+        <li>Arapça ve İngilizce MASKO portalı (makine çevirisi yerine insan çevirisi).</li>
+        <li>Google İşletme profillerinin tamamlanması ve yorum toplama.</li>
+      </ul>
+      <div class="goal">Çıkış ölçütü: firmaların %80'i çalışan vitrinli, %70'i ölçümlü.</div></div>
+    <div class="phase"><div class="nm">Aşama 2 · Ölçek</div><div class="yr">2028</div>
+      <ul>
+        <li>MASKO Katalog ve Sipariş Platformu: ürün arama, teklif isteme, toptan ve proje siparişi.</li>
+        <li>3D/AR dijitalleştirme: en çok satan 2.000 ürünün 3D modeli; web'de "odanda gör".</li>
+        <li>İhracat Masası: Irak dışı pazarlar (Körfez, Kuzey Afrika, Orta Asya, Balkanlar, Avrupa) için alıcı heyetleri, konsolide konteyner, gümrük danışmanlığı.</li>
+        <li>Proje Vitrini: ofis, otel ve cafe projeleri için referanslar, CAD/BIM dosyaları, LinkedIn kampanyaları.</li>
+        <li>Haftalık canlı yayın satış günleri (Instagram, TikTok, YouTube).</li>
+        <li>Kiracı karması: ev tekstili, el dokuma kilim, akıllı ve ergonomik mobilya, lojistik ve montaj hizmetleri.</li>
+      </ul>
+      <div class="goal">Çıkış ölçütü: platformdan aylık ölçülebilir teklif akışı, ihracat pazarı sayısında artış.</div></div>
+    <div class="phase"><div class="nm">Aşama 3 · Liderlik</div><div class="yr">2029</div>
+      <ul>
+        <li>Yapay zekâ tasarım asistanı: odanın fotoğrafını yükle, MASKO firmalarından kombin önerisi al, randevuya dönüştür.</li>
+        <li>MASKO Üyelik: ortak sadakat, ücretsiz iç mimarlık randevusu, MASKO genelinde tek sepet.</li>
+        <li>MASKO Design Week: yıllık uluslararası tasarım ve alıcı haftası.</li>
+        <li>Pazar İstihbaratı Paneli: firmalara aylık talep, fiyat ve trend verisi.</li>
+        <li>Sürdürülebilirlik ve izlenebilirlik: malzeme ve menşe bilgisi, AB'nin dijital ürün pasaportu düzenlemesine hazırlık.</li>
+      </ul>
+      <div class="goal">Çıkış ölçütü: MASKO markası, yurt dışı alıcının ilk aradığı Türk mobilya adresi.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Hedef tablosu</div>
+  <h2>Ölçülebilir hedefler</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Gösterge</th><th style="text-align:right">2026 (ölçüldü)</th><th style="text-align:right">2027</th><th style="text-align:right">2028</th><th style="text-align:right">2029</th></tr></thead>
+    <tbody>
+      <tr><td>Çalışan dijital vitrini olan firma</td><td class="now">%63</td><td class="target">%80</td><td class="target">%90</td><td class="goal29">%97</td></tr>
+      <tr><td>Analitik kurulu firma (tüm firmalar içinde)</td><td class="now">%49</td><td class="target">%70</td><td class="target">%85</td><td class="goal29">%90</td></tr>
+      <tr><td>Reklam pikseli olan firma</td><td class="now">%16</td><td class="target">%40</td><td class="target">%60</td><td class="goal29">%70</td></tr>
+      <tr><td>Arapça içerik (çalışan sitelerde)</td><td class="now">%12</td><td class="target">%30</td><td class="target">%50</td><td class="goal29">%60</td></tr>
+      <tr><td>3D/AR veya sanal tur</td><td class="now">%10</td><td class="target">%15</td><td class="target">%35</td><td class="goal29">%50</td></tr>
+      <tr><td>LinkedIn sayfası (ofis ve proje firmaları)</td><td class="now">1 firma</td><td class="target">%50</td><td class="target">%90</td><td class="goal29">%100</td></tr>
+      <tr><td>Profilinde ürün olan firma</td><td class="now">%83</td><td class="target">%100</td><td class="target">%100</td><td class="goal29">%100</td></tr>
+      <tr><td>Platformdan gelen randevu ve teklif</td><td class="now">ölçülmüyor</td><td class="target">ölçüm başlar</td><td class="target">aylık takip</td><td class="goal29">yıllık %25 artış</td></tr>
+    </tbody></table></div>
+  <p class="note">2026 değerleri taramadan. Hedefler bu planın önerisidir; MASKO yönetimi ve firmalarla birlikte netleştirilmelidir.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Yönetim ve finansman</div>
+  <div class="grid2">
+    <div class="panel"><h3>Kim yapar</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem">
+      <li><b>MASKO yönetimi:</b> ortak altyapı, portal, stüdyo, ihracat masası, Design Week.</li>
+      <li><b>Dijital dönüşüm ofisi:</b> 3–5 kişilik ekip ve ajans ortaklıkları; firmalara kurulum ve eğitim.</li>
+      <li><b>Firmalar:</b> içerik, ürün verisi ve fiyat; üyelik paketine göre katkı payı.</li>
+      <li><b>Çözüm ortakları:</b> lojistik, ödeme, 3D tarama, iç mimarlık firmaları.</li>
+    </ul></div>
+    <div class="panel"><h3>Nasıl finanse edilir</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem">
+      <li>Kademeli üyelik: Temel (vitrin), Büyüme (stüdyo, reklam), İhracat (heyet, konteyner).</li>
+      <li>Ticaret Bakanlığı e-ihracat ve pazara giriş destekleri, KOSGEB dijitalleşme programları, ihracatçı birliklerinin heyet destekleri.</li>
+      <li>Platform üzerinden gelen siparişlerde düşük komisyon ve sponsorlu vitrin.</li>
+      <li>Design Week ve stüdyo gelirleri.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Riskler</div>
+  <div class="risk">
+    <div><b>Firma katılımı</b>Ortak platform, firmalar katılmazsa boş kalır. İlk yıl ücretsiz temel paket ve görünür başarı hikâyeleri şart.</div>
+    <div><b>Pazar yoğunlaşması</b>Irak'taki daralma sürerse ciro düşer. İhracat masası yeni pazarları ilk günden hedeflemeli.</div>
+    <div><b>Kur ve fiyat</b>Fiyat göstermek kur dalgalanmasında zor. Döviz bazlı fiyat ve anlık kur gösterimi çözüm olabilir.</div>
+    <div><b>Veri sahipliği</b>Firmalar müşteri verisini paylaşmak istemeyebilir. KVKK uyumlu, firma onaylı veri modeli gerekir.</div>
+    <div><b>Online rakipler</b>Pazaryerleri ve zincir markalar dijitalde önde. MASKO'nun farkı fiziksel çarşı ve MEP güvencesi; bu öne çıkarılmalı.</div>
+  </div>
+</section>
+
+<section>
+  <div class="callout">
+    <div class="eyebrow">Altuntaş Kilim bu planın neresinde</div>
+    <h3>El dokuma kilim, MASKO'nun el sanatı imzası olabilir</h3>
+    <p>Altuntaş'ın dijital altyapısı (ölçüm, iki dilli site, ödeme, sosyal hesaplar) bugün MASKO ortalamasının çok üstünde. 2027'de rehbere girip MASKO showroom'larıyla kilim sergileme ortaklıkları kurmak; 2028'de İhracat Masası ve canlı yayın günlerinde halı-kilim kategorisinin öncüsü olmak; 2029'da Design Week'te Hakan Altuntaş'ın dokuma sergisiyle MASKO'nun tasarım yüzü olmak mümkün.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Kaynaklar</div>
+  <div class="sources">
+    <p>MASKO verileri: masko.com.tr firma rehberi ve web siteleri taraması, 2 Aralık 2026 (ayrıntı: MASKO Dijital Röntgeni raporu). Sektör verileri: <a href="https://www.hisse.net/haber/ihracati-11-ayda-4-2-milyar-dolara-ulasti-2026-da-5-milyar-dolari-asmayi-hedefliyoruz-41083" target="_blank" rel="noopener">Mobilya ihracatı 11 ay 2025 ve 2026 hedefi</a> · <a href="https://www.milliyet.com.tr/haber/7465066/" target="_blank" rel="noopener">2026 ihracat hedefi 5 milyar dolar</a> · <a href="https://www.dunya.com/sektorler/mobilyada-irak-pazarinda-yuzde-30-kayip-eskiden-isci-bulamazdik-simdi-calisana-verecek-is-bulamiyoruz-haberi-845339" target="_blank" rel="noopener">Irak pazarında daralma</a> · <a href="https://www.dunya.com/ihracat/turk-mobilya-sektoru-dunyada-ilk-7de-ihracatta-yeni-hedef-10-milyar-dolar-haberi-826338" target="_blank" rel="noopener">Sektörün 10 milyar dolar hedefi</a> · <a href="https://emlakkulisi.com/masko-mobilya-kentinde-70e-yakin-bebek-mobilyacisi-var/40831" target="_blank" rel="noopener">MASKO işyeri ve MEP bilgisi</a>.</p>
+  </div>
+</section>
+</div>
+<script>
+(function(){
+ const svg=document.getElementById('chart'),W=640,H=260,L=48,R=150,T=16,B=36;
+ const yrs=[2026,2027,2028,2029],S=[["Platform",[63,85,93,97],"var(--ok)"],["Firma firma",[63,70,76,80],"var(--mid)"],["Olduğu gibi",[63,61,58,55],"var(--bad)"]];
+ const x=i=>L+i*(W-L-R)/3,y=v=>T+(100-v)*(H-T-B)/60; // y range 40..100
+ let s='';[40,60,80,100].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">%${v}</text>`});
+ yrs.forEach((yr,i)=>s+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle">${yr}</text>`);
+ S.forEach(([n,v,c])=>{s+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${v.map((d,i)=>x(i)+','+y(d)).join(' ')}"/>`;v.forEach((d,i)=>s+=`<circle cx="${x(i)}" cy="${y(d)}" r="${i==3?4.5:3}" fill="${c}"/>`);s+=`<text x="${x(3)+10}" y="${y(v[3])+4}" style="fill:${c}">${n} %${v[3]}</text>`});
+ svg.innerHTML=s;
+})();
+</script>

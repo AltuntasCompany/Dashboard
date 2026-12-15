@@ -7,3 +7,5 @@ Canlı rapor: https://claude.ai/artifact/1oqHvcqM3SafRiMJx14gNF
 
 Yöntem: firma profilleri ve beyan edilen web sitelerinin ana sayfası tarandı. Açılmayan alan adları DNS ile doğrulandı.
 Sektör ataması kural tabanlıdır. Yalnızca ana sayfa incelendiği için alt sayfalardaki özellikler gözden kaçmış olabilir.
+
+- `masko-2029-vizyon.html`: 2027–2029 vizyon ve yol haritası. Canlı: https://claude.ai/artifact/HCQoXSjGKpRVKzQd8oWDnq
