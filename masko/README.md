@@ -9,3 +9,5 @@ Yöntem: firma profilleri ve beyan edilen web sitelerinin ana sayfası tarandı.
 Sektör ataması kural tabanlıdır. Yalnızca ana sayfa incelendiği için alt sayfalardaki özellikler gözden kaçmış olabilir.
 
 - `masko-2029-vizyon.html`: 2027–2029 vizyon ve yol haritası. Canlı: https://claude.ai/artifact/HCQoXSjGKpRVKzQd8oWDnq
+
+- Yönetim Kurulu sunumu (Dijital Liman, 16 slayt): https://claude.ai/artifact/Wst68xsFeAgPSERCjiQCFz — kaynak `sunum/`
